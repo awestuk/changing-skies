@@ -45,7 +45,7 @@ function change(k) {
   set('surface', temp(air.temp));
   set('upper', temp(ambient(air, 10000)));
   set('mean', temp((air.temp - ambient(air, 10000)) / 10));
-  set('humidity', Math.round(air.rh) + '%');
+  set('humidity', (air.rh >= 100 ? 100 : Math.min(99.9, Math.round(air.rh * 10) / 10)) + '%');
   set('play', playing ? 'Ⅱ Pause' : fraction === 1 ? '▶ Replay change' : '▶ Play change');
   inspect();
 }
@@ -82,8 +82,8 @@ function inspect() {
           : Math.abs(relative) < 0.01
             ? 'Try a different height to see which layers changed.'
             : relative > 0
-              ? 'The air cools faster with height than before. A rising parcel loses its warmth advantage more slowly.'
-              : 'The air cools more slowly with height than before. A rising parcel loses its warmth advantage faster.'),
+              ? 'The outside air cools faster with height than before. That favours a rising parcel, which may even gain on its surroundings.'
+              : 'The air cools more slowly with height than before. That makes it harder for a rising parcel to stay warmer.'),
     );
   } else {
     const z = flight,
@@ -107,10 +107,13 @@ function inspect() {
       done
         ? run.stop === null
           ? 'The parcel is still warmer at the 40,000 ft model limit.'
-          : 'The parcel matches the outside temperature. ' +
+          : 'The parcel matches the outside temperature' +
+            (z > 15000 ? ' above the graph. ' : '. ') +
             (wet
               ? 'Cloud began at ' + num(run.base) + ' ft.'
-              : 'It stopped before reaching its dew point.')
+              : v.rh >= 100
+                ? 'It just reaches saturation.'
+                : 'It stopped before reaching its dew point.')
         : 'The parcel is ' +
             temp(v.gap) +
             ' warmer than its surroundings. ' +
@@ -225,7 +228,7 @@ function draw(t) {
       );
     }
   } else ground(c, w, h, base, night ? 0.25 + k * 0.25 : day === 0 ? 0.15 * (1 - k) : 0);
-  if (night && air.rh >= 99) mist(c, w, h, base, h * 0.15, '#eff8ffbb');
+  if (night && air.rh >= 100) mist(c, w, h, base, h * 0.15, '#eff8ffbb');
   if (day === 5) mist(c, w, h, Y(6000), h * 0.32, 'rgba(219,231,241,' + 0.84 * k + ')');
   const z = flight ?? run.end;
   if (run.cloud && z >= run.base && run.base < 15000) {
@@ -285,7 +288,12 @@ function draw(t) {
     );
     dot(c, w * 0.58, Y(v), 10, '#fff');
     dot(c, w * 0.58, Y(v), 7, '#ec721d');
-    pill(c, num(flight) + ' ft', w * 0.58, Math.max(17, Y(v) - 26));
+    pill(
+      c,
+      (flight > 15000 ? '↑ Above view · ' : '') + num(flight) + ' ft',
+      w * 0.58,
+      Math.max(17, Y(v) - 26),
+    );
   } else {
     let y = Y(level);
     path(

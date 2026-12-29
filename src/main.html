@@ -68,7 +68,7 @@
         <div class="strip">
           <div><span>Ground</span><b id="surface"></b></div>
           <div><span>10,000 ft</span><b id="upper"></b></div>
-          <div><span>Average fall per 1,000 ft</span><b id="mean"></b></div>
+          <div><span>Mean fall below 10,000 ft · per 1,000 ft</span><b id="mean"></b></div>
           <div><span>Ground RH</span><b id="humidity"></b></div>
         </div>
         <div class="controls">
@@ -88,30 +88,30 @@
         <p id="story"></p>
         <div class="grid">
           <label
-            >Surface warming <output id="groundVal"></output
+            >Surface change <output id="groundVal"></output
             ><input type="range" min="-8" max="8" step=".1" id="heating"
           /></label>
           <label
-            >Change at 15,000 ft <output id="airVal"></output
+            >Upper air change at 15,000 ft <output id="airVal"></output
             ><input type="range" min="-10" max="8" step=".1" id="aloft"
           /></label>
           <label
-            >Extra warming above the lid <output id="capVal"></output
+            >Extra warming in lid <output id="capVal"></output
             ><input type="range" min="0" max="7" step=".1" id="lid"
           /></label>
         </div>
         <p class="hint">
-          Sliders set the full change. Drag the timeline to compare stages. Select a height on the graph
-          to inspect the air there.
+          The sky previews how far this parcel could rise. Sliders set the full change. Drag the timeline
+          to compare stages. Select a height on the graph to inspect the air there.
         </p>
         <details>
           <summary>Why does the parcel cool at a different rate?</summary>
           <p>
-            The dashed and teal lines sample different air at each height. Wind, sunshine and sinking air
-            can change their shape. The orange line follows the same pocket of air. As it rises, lower
-            pressure lets it expand and cool by about 3°C per 1,000 ft. At the dew point, condensation
-            releases heat and slows the cooling. The parcel can keep rising while it stays warmer than its
-            surroundings.
+            The dashed line shows the original atmosphere and teal shows it now. Each samples different
+            air at each height. Wind, sunshine and sinking air can change their shape. The orange line
+            follows the same pocket of air. As it rises, lower pressure lets it expand and cool by about
+            3°C per 1,000 ft. At the dew point, condensation releases heat and slows the cooling. The
+            parcel can keep rising while it stays warmer than its surroundings.
           </p>
         </details>
       </section>
@@ -145,8 +145,12 @@
       <p>
         These are synthetic profiles. The timeline blends two profiles, without forecasting the wind or
         solving heat transfer. Surface change tapers to zero at 3,500 ft (1,000 ft on a clear night).
-        Upper change starts at 3,500 ft. The extra warming increases across a layer 1,000 ft deep and
-        persists above it. The sliders allow extremes for experiments.
+        Upper change grows from zero at 3,500 ft to the slider value at 15,000 ft. The new cooling rate
+        continues up to 36,000 ft, so the temperature difference can grow above the graph. The graph ends
+        at 15,000 ft, but a launch can continue to 40,000 ft. In Cold air aloft both profiles start with a
+        1.6°C lid. The slider adds to it. The extra warming increases across a layer 1,000 ft deep and
+        persists above it. The sliders allow extremes for experiments. If the outside air cools by more
+        than 3°C per 1,000 ft through a deep layer, mixing would usually change that profile quickly.
       </p>
       <p>
         Surface vapour pressure is held fixed except for moisture picked up over water and a cap at

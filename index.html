@@ -636,7 +636,7 @@ dialog button {
         <div class="strip">
           <div><span>Ground</span><b id="surface"></b></div>
           <div><span>10,000 ft</span><b id="upper"></b></div>
-          <div><span>Average fall per 1,000 ft</span><b id="mean"></b></div>
+          <div><span>Mean fall below 10,000 ft · per 1,000 ft</span><b id="mean"></b></div>
           <div><span>Ground RH</span><b id="humidity"></b></div>
         </div>
         <div class="controls">
@@ -656,30 +656,30 @@ dialog button {
         <p id="story"></p>
         <div class="grid">
           <label
-            >Surface warming <output id="groundVal"></output
+            >Surface change <output id="groundVal"></output
             ><input type="range" min="-8" max="8" step=".1" id="heating"
           /></label>
           <label
-            >Change at 15,000 ft <output id="airVal"></output
+            >Upper air change at 15,000 ft <output id="airVal"></output
             ><input type="range" min="-10" max="8" step=".1" id="aloft"
           /></label>
           <label
-            >Extra warming above the lid <output id="capVal"></output
+            >Extra warming in lid <output id="capVal"></output
             ><input type="range" min="0" max="7" step=".1" id="lid"
           /></label>
         </div>
         <p class="hint">
-          Sliders set the full change. Drag the timeline to compare stages. Select a height on the graph
-          to inspect the air there.
+          The sky previews how far this parcel could rise. Sliders set the full change. Drag the timeline
+          to compare stages. Select a height on the graph to inspect the air there.
         </p>
         <details>
           <summary>Why does the parcel cool at a different rate?</summary>
           <p>
-            The dashed and teal lines sample different air at each height. Wind, sunshine and sinking air
-            can change their shape. The orange line follows the same pocket of air. As it rises, lower
-            pressure lets it expand and cool by about 3°C per 1,000 ft. At the dew point, condensation
-            releases heat and slows the cooling. The parcel can keep rising while it stays warmer than its
-            surroundings.
+            The dashed line shows the original atmosphere and teal shows it now. Each samples different
+            air at each height. Wind, sunshine and sinking air can change their shape. The orange line
+            follows the same pocket of air. As it rises, lower pressure lets it expand and cool by about
+            3°C per 1,000 ft. At the dew point, condensation releases heat and slows the cooling. The
+            parcel can keep rising while it stays warmer than its surroundings.
           </p>
         </details>
       </section>
@@ -713,8 +713,12 @@ dialog button {
       <p>
         These are synthetic profiles. The timeline blends two profiles, without forecasting the wind or
         solving heat transfer. Surface change tapers to zero at 3,500 ft (1,000 ft on a clear night).
-        Upper change starts at 3,500 ft. The extra warming increases across a layer 1,000 ft deep and
-        persists above it. The sliders allow extremes for experiments.
+        Upper change grows from zero at 3,500 ft to the slider value at 15,000 ft. The new cooling rate
+        continues up to 36,000 ft, so the temperature difference can grow above the graph. The graph ends
+        at 15,000 ft, but a launch can continue to 40,000 ft. In Cold air aloft both profiles start with a
+        1.6°C lid. The slider adds to it. The extra warming increases across a layer 1,000 ft deep and
+        persists above it. The sliders allow extremes for experiments. If the outside air cools by more
+        than 3°C per 1,000 ft through a deep layer, mixing would usually change that profile quickly.
       </p>
       <p>
         Surface vapour pressure is held fixed except for moisture picked up over water and a cap at
@@ -917,7 +921,7 @@ const examples = [
     0,
     6400,
     2.8,
-    'The upper wind brings colder air across the Midlands. The same ground temperature and humidity can now support much deeper cloud. The air above 3,500 ft cools with height more rapidly, so the rising parcel keeps its warmth advantage for longer.',
+    'The upper wind brings colder air across the Midlands. The same ground temperature and humidity can now support much deeper cloud. Above 3,500 ft the outside cooling rate increases from 1.55 to 2.15°C per 1,000 ft. The same 1.6°C warm lid is present on both days. Compare this pair with Cumulus vs storm in Updraft.',
   ],
   [
     'Sinking air',
@@ -980,7 +984,7 @@ function profile(i, k, changes) {
     temp,
     rh,
     heat: p[13],
-    press: 1013,
+    press: i === 2 ? 1015 : 1013,
     lift: 0,
     low: p[7],
     high: p[8],
@@ -1001,7 +1005,7 @@ function ambient(s, z) {
         (s.low * Math.min(3500, a)) / 1000 -
         (s.high * Math.max(0, a - 3500)) / 1000 -
         s.near * clamp(a / s.mix) +
-        s.upper * clamp((a - 3500) / 11500) +
+        s.upper * Math.max(0, (a - 3500) / 11500) +
         (s.cap + s.fixed) * clamp((a - s.base) / 1000),
     ) +
     0.0002 * Math.max(0, z - 36000)
@@ -1496,7 +1500,7 @@ function change(k) {
   set('surface', temp(air.temp));
   set('upper', temp(ambient(air, 10000)));
   set('mean', temp((air.temp - ambient(air, 10000)) / 10));
-  set('humidity', Math.round(air.rh) + '%');
+  set('humidity', (air.rh >= 100 ? 100 : Math.min(99.9, Math.round(air.rh * 10) / 10)) + '%');
   set('play', playing ? 'Ⅱ Pause' : fraction === 1 ? '▶ Replay change' : '▶ Play change');
   inspect();
 }
@@ -1533,8 +1537,8 @@ function inspect() {
           : Math.abs(relative) < 0.01
             ? 'Try a different height to see which layers changed.'
             : relative > 0
-              ? 'The air cools faster with height than before. A rising parcel loses its warmth advantage more slowly.'
-              : 'The air cools more slowly with height than before. A rising parcel loses its warmth advantage faster.'),
+              ? 'The outside air cools faster with height than before. That favours a rising parcel, which may even gain on its surroundings.'
+              : 'The air cools more slowly with height than before. That makes it harder for a rising parcel to stay warmer.'),
     );
   } else {
     const z = flight,
@@ -1558,10 +1562,13 @@ function inspect() {
       done
         ? run.stop === null
           ? 'The parcel is still warmer at the 40,000 ft model limit.'
-          : 'The parcel matches the outside temperature. ' +
+          : 'The parcel matches the outside temperature' +
+            (z > 15000 ? ' above the graph. ' : '. ') +
             (wet
               ? 'Cloud began at ' + num(run.base) + ' ft.'
-              : 'It stopped before reaching its dew point.')
+              : v.rh >= 100
+                ? 'It just reaches saturation.'
+                : 'It stopped before reaching its dew point.')
         : 'The parcel is ' +
             temp(v.gap) +
             ' warmer than its surroundings. ' +
@@ -1676,7 +1683,7 @@ function draw(t) {
       );
     }
   } else ground(c, w, h, base, night ? 0.25 + k * 0.25 : day === 0 ? 0.15 * (1 - k) : 0);
-  if (night && air.rh >= 99) mist(c, w, h, base, h * 0.15, '#eff8ffbb');
+  if (night && air.rh >= 100) mist(c, w, h, base, h * 0.15, '#eff8ffbb');
   if (day === 5) mist(c, w, h, Y(6000), h * 0.32, 'rgba(219,231,241,' + 0.84 * k + ')');
   const z = flight ?? run.end;
   if (run.cloud && z >= run.base && run.base < 15000) {
@@ -1736,7 +1743,12 @@ function draw(t) {
     );
     dot(c, w * 0.58, Y(v), 10, '#fff');
     dot(c, w * 0.58, Y(v), 7, '#ec721d');
-    pill(c, num(flight) + ' ft', w * 0.58, Math.max(17, Y(v) - 26));
+    pill(
+      c,
+      (flight > 15000 ? '↑ Above view · ' : '') + num(flight) + ' ft',
+      w * 0.58,
+      Math.max(17, Y(v) - 26),
+    );
   } else {
     let y = Y(level);
     path(

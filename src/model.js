@@ -175,7 +175,7 @@ const examples = [
     0,
     6400,
     2.8,
-    'The upper wind brings colder air across the Midlands. The same ground temperature and humidity can now support much deeper cloud. The air above 3,500 ft cools with height more rapidly, so the rising parcel keeps its warmth advantage for longer.',
+    'The upper wind brings colder air across the Midlands. The same ground temperature and humidity can now support much deeper cloud. Above 3,500 ft the outside cooling rate increases from 1.55 to 2.15°C per 1,000 ft. The same 1.6°C warm lid is present on both days. Compare this pair with Cumulus vs storm in Updraft.',
   ],
   [
     'Sinking air',
@@ -238,7 +238,7 @@ function profile(i, k, changes) {
     temp,
     rh,
     heat: p[13],
-    press: 1013,
+    press: i === 2 ? 1015 : 1013,
     lift: 0,
     low: p[7],
     high: p[8],
@@ -259,7 +259,7 @@ function ambient(s, z) {
         (s.low * Math.min(3500, a)) / 1000 -
         (s.high * Math.max(0, a - 3500)) / 1000 -
         s.near * clamp(a / s.mix) +
-        s.upper * clamp((a - 3500) / 11500) +
+        s.upper * Math.max(0, (a - 3500) / 11500) +
         (s.cap + s.fixed) * clamp((a - s.base) / 1000),
     ) +
     0.0002 * Math.max(0, z - 36000)
