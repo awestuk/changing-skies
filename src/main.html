@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Changing Skies · Weather School</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <div class="logo">
+            <svg
+              viewBox="0 0 32 32"
+              stroke="currentColor"
+              stroke-width="2.3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M5 26h23M6 26V5M11 22l8-5-4-5 9-7m-4 0h4v4" />
+            </svg>
+          </div>
+          <div>
+            <small>Weather School</small>
+            <h1>Changing Skies</h1>
+          </div>
+        </div>
+        <button id="notes" aria-haspopup="dialog">Field notes</button>
+      </div>
+    </header>
+    <main>
+      <nav class="tabs" id="days" aria-label="Changes to the atmosphere"></nav>
+      <section class="card">
+        <div class="views">
+          <div class="scene">
+            <canvas id="sky" aria-label="Air moving over the landscape"></canvas>
+            <div class="overlay">
+              <small id="where"></small>
+              <h2 id="title"></h2>
+            </div>
+            <div class="read">
+              <small id="heightLabel"></small><strong id="now"></strong><span id="was"></span>
+            </div>
+          </div>
+          <div class="profile">
+            <div class="split">
+              <h3>Air temperature</h3>
+              <div class="row legend">
+                <span>Before</span><span>Now</span><span id="parcelLegend" hidden>Parcel</span>
+              </div>
+            </div>
+            <canvas
+              id="chart"
+              role="slider"
+              tabindex="0"
+              aria-label="Explore temperature by altitude"
+              aria-orientation="vertical"
+              aria-valuemin="0"
+              aria-valuemax="15000"
+            ></canvas>
+          </div>
+        </div>
+        <div class="strip">
+          <div><span>Ground</span><b id="surface"></b></div>
+          <div><span>10,000 ft</span><b id="upper"></b></div>
+          <div><span>Average fall per 1,000 ft</span><b id="mean"></b></div>
+          <div><span>Ground RH</span><b id="humidity"></b></div>
+        </div>
+        <div class="controls">
+          <button id="play" class="primary">▶ Replay change</button><span id="before">Before</span
+          ><input type="range" id="progress" min="0" max="100" aria-label="Progress of the change" /><span
+            id="after"
+            >After</span
+          ><button id="launch">↑ Launch parcel</button>
+        </div>
+        <div class="callout" aria-live="polite"><b id="result"></b> <span id="why"></span></div>
+      </section>
+      <section class="card panel">
+        <div class="split">
+          <h2>What changed in the air?</h2>
+          <button class="plain" id="reset">Reset experiment</button>
+        </div>
+        <p id="story"></p>
+        <div class="grid">
+          <label
+            >Surface warming <output id="groundVal"></output
+            ><input type="range" min="-8" max="8" step=".1" id="heating"
+          /></label>
+          <label
+            >Change at 15,000 ft <output id="airVal"></output
+            ><input type="range" min="-10" max="8" step=".1" id="aloft"
+          /></label>
+          <label
+            >Extra warming above the lid <output id="capVal"></output
+            ><input type="range" min="0" max="7" step=".1" id="lid"
+          /></label>
+        </div>
+        <p class="hint">
+          Sliders set the full change. Drag the timeline to compare stages. Select a height on the graph
+          to inspect the air there.
+        </p>
+        <details>
+          <summary>Why does the parcel cool at a different rate?</summary>
+          <p>
+            The dashed and teal lines sample different air at each height. Wind, sunshine and sinking air
+            can change their shape. The orange line follows the same pocket of air. As it rises, lower
+            pressure lets it expand and cool by about 3°C per 1,000 ft. At the dew point, condensation
+            releases heat and slows the cooling. The parcel can keep rising while it stays warmer than its
+            surroundings.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Illustrative UK weather · For learning only</span><span>Never use for flight planning</span>
+    </footer>
+    <dialog id="guide">
+      <div class="split">
+        <h2>Why does the atmosphere change?</h2>
+        <button id="close">Close</button>
+      </div>
+      <p>
+        The air over your head has a history. The wind at 10,000 ft can bring in air from a different
+        place from the wind at the surface. Sunshine warms the land first. On a clear night the ground
+        loses heat and chills the air touching it.
+      </p>
+      <h3>Read the slopes</h3>
+      <p>
+        Moving left as you trace the line upwards means colder air. A line leaning right means an
+        inversion, with warmer air above colder air. The environmental lapse rate is the fall in outside
+        temperature with height. The strip shows the average over the first 10,000 ft. Pick a level to see
+        the next 1,000 ft.
+      </p>
+      <h3>Try a controlled experiment</h3>
+      <p>
+        Choose Cold air aloft. Launch at the start, then at the end. The surface thermometer barely helps
+        with this puzzle. Compare the temperatures higher up and watch the parcel’s lead.
+      </p>
+      <h3>What the model assumes</h3>
+      <p>
+        These are synthetic profiles. The timeline blends two profiles, without forecasting the wind or
+        solving heat transfer. Surface change tapers to zero at 3,500 ft (1,000 ft on a clear night).
+        Upper change starts at 3,500 ft. The extra warming increases across a layer 1,000 ft deep and
+        persists above it. The sliders allow extremes for experiments.
+      </p>
+      <p>
+        Surface vapour pressure is held fixed except for moisture picked up over water and a cap at
+        saturation. RH means relative humidity. Each launch starts a little warmer than the air and uses
+        Updraft’s approximate moist cooling calculation. It stops when that warmth runs out. Real air
+        mixes and can overshoot. Background layers and fog are illustrative.
+      </p>
+      <p>
+        <a
+          href="https://weather.metoffice.gov.uk/learn-about/weather/atmosphere"
+          target="_blank"
+          rel="noopener"
+          >Met Office · Air masses</a
+        >
+        ·
+        <a
+          href="https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/temperature/temperature-inversion"
+          target="_blank"
+          rel="noopener"
+          >Temperature inversions</a
+        >
+      </p>
+    </dialog>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>
